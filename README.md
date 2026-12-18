@@ -1,0 +1,123 @@
+# claude-anywhere
+
+在 Windows 上让 Claude Code 用多个账号（profile），撞限额时自动切到下一个还没用完的账号。
+**纯 PowerShell 5.1，零依赖**，一个 `.ps1` + 一个 `profiles.json`，不用装 Python/Node。
+
+## 为什么是"空地方"
+
+按你给的检索方式先扫了一遍 GitHub 当前"点赞最多但没人做"的需求（2026-12-18，GitHub Search API）：
+
+| Issue | 👍 | 状态 |
+|---|---|---|
+| [desktop/desktop#1525](https://github.com/desktop/desktop/issues/1525) GitHub Desktop for Linux | 3151 | open，2017 提 |
+| [anthropics/claude-code#18435](https://github.com/anthropics/claude-code/issues/18435) 多 Claude 账号切换（Desktop） | 1226 | **open，2026-12-17 还在更新** |
+| [warpdotdev/warp#4339](https://github.com/warpdotdev/warp/issues/4339) Warp 接本地模型 | 1238 | open |
+| [openai/codex#9203](https://github.com/openai/codex/issues/9203) `/undo` 回来 | 512 | open |
+| [astral-sh/uv#5903](https://github.com/astral-sh/uv/issues/5903) `uv run` 当任务运行器 | 724 | open |
+
+"多账号切换"这一条需求是真的（官方 repo 上 1200+ 赞），但社区已经填了一半：
+
+- `realiti4/claude-swap` ⭐5416 — 只管 Claude Code（CLI），自动限额轮换。
+- `kaitranntt/ccs` ⭐2918 — CLI 切换多平台账号。
+- `SnlperStripes/claude-account-switcher` ⭐102 — 托盘里切 Claude **Desktop** 账号。
+- `aaditya-v-more/claude-graft` ⭐141 — Claude Desktop 多开。
+- `Zoltak-Dev/ai-multi-instance` ⭐70 — Windows 跑多实例 Claude/Codex。
+
+**还空着的**：一个 Windows 原生、只用系统自带 PowerShell、**装了 Claude Code 就能用**的
+"多账号 + 限额自动轮换"脚本。上面那些要么只做 Desktop，要么依赖 Node/Python/Electron 或
+第三方工具链，要么是 macOS 优先。`claude-anywhere` 用 Claude Code 官方的 `CLAUDE_CONFIG_DIR`
+环境变量做隔离——每个账号一个配置目录，互不干扰；`auto` 在 claude 退出且输出命中限额关键词时
+切下一个账号。
+
+## 用法
+
+```powershell
+# 添加账号（会启动 claude 让你登录这个账号）
+.\claude-anywhere.ps1 add work
+
+# 日常：用当前账号启动
+.\claude-anywhere.ps1 run
+
+# 切当前账号
+.\claude-anywhere.ps1 use personal
+
+# 遇限额自动切下一个账号（循环到底）
+.\claude-anywhere.ps1 auto
+
+# 列账号 / 查状态 / 环境自检
+.\claude-anywhere.ps1 list
+.\claude-anywhere.ps1 status
+.\claude-anywhere.ps1 doctor
+
+# 移除账号（-Purge 同时删目录）
+.\claude-anywhere.ps1 remove old -Purge
+```
+
+### 参数
+
+| 参数 | 说明 |
+|---|---|
+| `-ClaudeCmd <path>` | claude 可执行文件，默认从 PATH 找 `claude`，再试 `%APPDATA%\npm\claude.cmd` |
+| `-Root <dir>` | 账号根目录，默认 `%APPDATA%\claude-anywhere` |
+| `-NoLaunch` | `add` 时只登记不启动 claude（自动化/测试用） |
+| `-NoRetry` | `auto` 不轮换，失败即停 |
+| `-RetryOn <regex>` | 自定义"限额"判定正则 |
+| `-Purge` | `remove` 时连目录一起删 |
+| `-JSON` | `list` 输出 JSON |
+
+环境变量 `CLAUDE_ANYWHERE_ROOT` 同样可覆盖根目录。
+
+## 数据放哪
+
+```
+%APPDATA%\claude-anywhere\
+├── profiles.json          # 账号清单 + current
+└── profiles\
+    ├── work\              # ← CLAUDE_CONFIG_DIR 指向这里（即该账号的 Claude Code 配置）
+    ├── personal\
+    └── team\
+```
+
+`profiles.json` 结构：
+
+```json
+{
+  "current": "work",
+  "profiles": [
+    { "name": "work", "createdAt": "2026-12-18T11:03:49", "lastRun": "2026-12-18T11:03:49", "notes": "" }
+  ]
+}
+```
+
+## 怎么判断"限额"
+
+`auto` 跑一次账号 → 看退出码。非 0 时把 stdout+stderr 合起来匹配正则
+（默认 `rate.?limit|usage.?limit|quota|429|too many requests|out of usage|monthly limit|weekly limit|hit your limit|limit reached`）。
+命中就 `profiles.json` 的 `current` 改成下一个，再跑；不命中就不切换（避免把真 bug 当限额乱切）。
+
+## 验证
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\test-claude-anywhere.ps1
+```
+
+用假 claude（`fake-claude.cmd`）+ 临时根目录跑 21 项断言：增删改查、目录隔离、
+参数透传、限额轮换、非限额不切换、JSON 输出。当前结果：**ALL PASS**。
+
+## 已知限制（剩下 10% 为什么不做）
+
+- **不查"当前账号还剩多少额度"**：Claude Code CLI 没有稳定的本地 usage 接口（桌面端才有），
+  所以只能"撞了限额再切"，不能"提前切"。要提前切得解析 `/status` 输出或抓 ~/.claude 里的
+  usage 记录，这部分等真需求再加。
+- **不并发**：单进程顺序轮换；不像 claude-swap 那样同时起多个会话。并发要处理共享锁和
+  输入输出，MVP 不做。
+- **只做 Claude Code（CLI）**：不碰 Claude Desktop（Electron 认证文件）。Desktop 多开已有
+  `claude-graft` 等现成方案。
+
+## 测试/真实使用注意
+
+- 第一次 `add` 会真的启动 claude，用浏览器登录那个账号；登录态存在该账号的
+  `profiles\<name>\` 里。
+- 如果 shell 里已经有 `CLAUDE_CONFIG_DIR`，脚本会覆盖它（`doctor` 会警告）。
+- 写 PowerShell 5.1 脚本时注意：**中文必须存成 UTF-8 带 BOM**，否则 5.1 按 ANSI 读会吞字符
+  （本仓库两个 .ps1 都是带 BOM 的 UTF-8）。

@@ -1,0 +1,15 @@
+# 运行期数据（每个账号的 Claude Code 配置，含登录态，绝不入库）
+profiles/
+*.json.profiles
+
+# 临时
+*.log
+*.tmp
+__pycache__/
+.venv/
+node_modules/
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
