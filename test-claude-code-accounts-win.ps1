@@ -1,11 +1,11 @@
 ﻿#requires -Version 5.1
 <#
 .SYNOPSIS
-    claude-anywhere 的冒烟测试。用假 claude（fake-claude.cmd）+ 临时根目录跑一遍全流程。
+    claude-code-accounts-win 的冒烟测试。用假 claude（fake-claude.cmd）+ 临时根目录跑一遍全流程。
 
 .DESCRIPTION
     不依赖真实 claude 安装。跑：
-        powershell -NoProfile -ExecutionPolicy Bypass -File .\test-claude-anywhere.ps1
+        powershell -NoProfile -ExecutionPolicy Bypass -File .\test-claude-code-accounts-win.ps1
     退出码 0 = 全过，1 = 失败。
 #>
 $ErrorActionPreference = 'Stop'
@@ -13,12 +13,12 @@ try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
 try { [Console]::InputEncoding = [Text.Encoding]::UTF8 } catch {}
 
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$script = Join-Path $here 'claude-anywhere.ps1'
-$root = Join-Path $env:TEMP 'claude-anywhere-test'
+$script = Join-Path $here 'claude-code-accounts-win.ps1'
+$root = Join-Path $env:TEMP 'claude-code-accounts-win-test'
 if (Test-Path $root) { Remove-Item -Recurse -Force $root }
 $env:CLAUDE_ANYWHERE_ROOT = $root
 
-$fake = Join-Path $env:TEMP 'fake-claude-for-ca-test.cmd'
+$fake = Join-Path $env:TEMP 'fake-claude-for-cca-test.cmd'
 $fakeBody = @(
     '@echo off'
     'echo CLAUDE_CONFIG_DIR=%CLAUDE_CONFIG_DIR%'

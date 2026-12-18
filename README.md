@@ -1,4 +1,4 @@
-# claude-anywhere
+﻿# claude-code-accounts-win
 
 在 Windows 上让 Claude Code 用多个账号（profile），撞限额时自动切到下一个还没用完的账号。
 **纯 PowerShell 5.1，零依赖**，一个 `.ps1` + 一个 `profiles.json`，不用装 Python/Node。
@@ -25,7 +25,7 @@
 
 **还空着的**：一个 Windows 原生、只用系统自带 PowerShell、**装了 Claude Code 就能用**的
 "多账号 + 限额自动轮换"脚本。上面那些要么只做 Desktop，要么依赖 Node/Python/Electron 或
-第三方工具链，要么是 macOS 优先。`claude-anywhere` 用 Claude Code 官方的 `CLAUDE_CONFIG_DIR`
+第三方工具链，要么是 macOS 优先。`claude-code-accounts-win` 用 Claude Code 官方的 `CLAUDE_CONFIG_DIR`
 环境变量做隔离——每个账号一个配置目录，互不干扰；`auto` 在 claude 退出且输出命中限额关键词时
 切下一个账号。
 
@@ -33,24 +33,24 @@
 
 ```powershell
 # 添加账号（会启动 claude 让你登录这个账号）
-.\claude-anywhere.ps1 add work
+.\claude-code-accounts-win.ps1 add work
 
 # 日常：用当前账号启动
-.\claude-anywhere.ps1 run
+.\claude-code-accounts-win.ps1 run
 
 # 切当前账号
-.\claude-anywhere.ps1 use personal
+.\claude-code-accounts-win.ps1 use personal
 
 # 遇限额自动切下一个账号（循环到底）
-.\claude-anywhere.ps1 auto
+.\claude-code-accounts-win.ps1 auto
 
 # 列账号 / 查状态 / 环境自检
-.\claude-anywhere.ps1 list
-.\claude-anywhere.ps1 status
-.\claude-anywhere.ps1 doctor
+.\claude-code-accounts-win.ps1 list
+.\claude-code-accounts-win.ps1 status
+.\claude-code-accounts-win.ps1 doctor
 
 # 移除账号（-Purge 同时删目录）
-.\claude-anywhere.ps1 remove old -Purge
+.\claude-code-accounts-win.ps1 remove old -Purge
 ```
 
 ### 参数
@@ -58,7 +58,7 @@
 | 参数 | 说明 |
 |---|---|
 | `-ClaudeCmd <path>` | claude 可执行文件，默认从 PATH 找 `claude`，再试 `%APPDATA%\npm\claude.cmd` |
-| `-Root <dir>` | 账号根目录，默认 `%APPDATA%\claude-anywhere` |
+| `-Root <dir>` | 账号根目录，默认 `%APPDATA%\claude-code-accounts-win` |
 | `-NoLaunch` | `add` 时只登记不启动 claude（自动化/测试用） |
 | `-NoRetry` | `auto` 不轮换，失败即停 |
 | `-RetryOn <regex>` | 自定义"限额"判定正则 |
@@ -70,7 +70,7 @@
 ## 数据放哪
 
 ```
-%APPDATA%\claude-anywhere\
+%APPDATA%\claude-code-accounts-win\
 ├── profiles.json          # 账号清单 + current
 └── profiles\
     ├── work\              # ← CLAUDE_CONFIG_DIR 指向这里（即该账号的 Claude Code 配置）
@@ -98,7 +98,7 @@
 ## 验证
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\test-claude-anywhere.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\test-claude-code-accounts-win.ps1
 ```
 
 用假 claude（`fake-claude.cmd`）+ 临时根目录跑 21 项断言：增删改查、目录隔离、
