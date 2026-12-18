@@ -30,6 +30,20 @@
 `CLAUDE_CONFIG_DIR` 环境变量做隔离——每个账号一个配置目录，互不干扰；`auto` 在 claude
 退出且输出命中限额关键词时切下一个账号。
 
+## 安装
+
+不用 clone，直接下单个脚本（v0.1.1 release 附件）：
+
+```powershell
+# 下载到当前目录
+Invoke-WebRequest -Uri 'https://github.com/leeming728/claude-code-accounts-win/releases/download/v0.1.1/claude-code-accounts-win.ps1' -OutFile .\claude-code-accounts-win.ps1
+
+# 或 clone 整个仓库（带测试和文档）
+git clone https://github.com/leeming728/claude-code-accounts-win.git
+```
+
+> 首次运行 PowerShell 可能拦执行策略：`powershell -ExecutionPolicy Bypass -File .\claude-code-accounts-win.ps1 ...`，或 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` 一次。
+
 ## 用法
 
 ```powershell
