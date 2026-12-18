@@ -112,6 +112,22 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\test-claude-code-accounts-
 用假 claude（`fake-claude.cmd`）+ 临时根目录跑 **29 项断言**：增删改查、目录隔离、参数透传、
 next、notes、export/import、**限额轮换、非限额不切换**、JSON 输出、help。当前结果：**ALL PASS**。
 
+## 命令一览
+
+| 命令 | 做什么 |
+|---|---|
+| `add <名字>` | 登记账号并用它启动 claude（首次登录） |
+| `run [claude参数...]` | 用当前账号启动 claude，参数原样透传 |
+| `use <名字>` | 切当前账号 |
+| `next` | 切到下一个账号 |
+| `auto [claude参数...]` | 撞限额自动切下一个账号再跑 |
+| `list` / `status` | 列账号 / 当前状态（可 `-JSON`） |
+| `notes <名字> <文本>` | 给账号加备注 |
+| `remove <名字> [-Purge]` | 移除账号 / 连目录删 |
+| `doctor` | 环境自检 |
+| `export [file]` / `import <file>` | 导出 / 导入账号清单（账号名+备注，不含登录态） |
+| `help` | 用法 |
+
 ## 已知限制（剩下 10% 为什么不做）
 
 - **不查"当前账号还剩多少额度"**：Claude Code CLI 没有稳定的本地 usage 接口（桌面端才有），
