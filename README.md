@@ -1,7 +1,13 @@
 ﻿# claude-code-accounts-win
 
-在 Windows 上让 Claude Code 用多个账号（profile），撞限额时自动切到下一个还没用完的账号。
-**纯 PowerShell 5.1，零依赖**，一个 `.ps1` + 一个 `profiles.json`，不用装 Python/Node。
+[![release](https://img.shields.io/github/v/release/leeming728/claude-code-accounts-win?color=blue)](https://github.com/leeming728/claude-code-accounts-win/releases)
+[![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?logo=powershell&logoColor=white)](#)
+[![license](https://img.shields.io/github/license/leeming728/claude-code-accounts-win?color=green)](LICENSE)
+[![platform](https://img.shields.io/badge/platform-Windows-0078D6?logo=windows&logoColor=white)](#)
+
+**一个在 Windows 上让 Claude Code 用多个账号（CLAUDE_CONFIG_DIR 隔离）、撞限额时自动切换到下一个的纯 PowerShell 脚本 —— 零依赖，装了 Claude Code 就能用。**
+
+一句话：`add work` → 登录 → `auto` → 撞限额自己换号。不装 Python、不装 Node、不装 Electron，系统自带 PowerShell 5.1 直接跑。
 
 ## 为什么是"空地方"
 
